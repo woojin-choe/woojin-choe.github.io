@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포항 MICE 리허설 3D 시뮬레이션</title>
+<style>
+  :root {
+    --bg: #e7edf2; --panel: rgba(255,255,255,.90); --ink: #17202a; --sub: #5b6774;
+    --line: rgba(15,23,42,.10); --accent: #1d5fd6; --shuttle: #e8590c; --bus: #15803d; --warn: #b45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg);
+    font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink); }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  .panel { position: fixed; background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 28px rgba(15,23,42,.12); z-index: 10; }
+  #left { left: 14px; top: 14px; width: 320px; max-height: calc(100vh - 150px); overflow-y: auto; padding: 14px 15px; }
+  #left h1 { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+  #left .sub { font-size: 11.5px; color: var(--sub); margin-top: 4px; line-height: 1.45; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .badge.real { background: #dcfce7; color: #166534; }
+  .badge.est { background: #fef3c7; color: #92400e; }
+  .badge.scen { background: #ffedd5; color: #c2410c; }
+  .badge.syn { background: #e0e7ff; color: #3730a3; }
+  .sec-title { font-size: 11px; font-weight: 800; color: var(--sub); text-transform: uppercase; letter-spacing: .03em; margin: 11px 0 6px; }
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .bt { font-size: 11.5px; font-weight: 600; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); cursor: pointer; user-select: none; transition: all .12s; }
+  .bt:hover { border-color: var(--accent); }
+  .bt.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bt.shuttle.on { background: var(--shuttle); border-color: var(--shuttle); color: #fff; }
+  #info { right: 14px; top: 14px; width: 340px; max-height: calc(100vh - 150px); overflow-y: auto; padding: 15px; display: none; z-index: 20; }
+  #info h2 { font-size: 16px; font-weight: 800; padding-right: 24px; line-height: 1.35; }
+  #info .meta { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.55; }
+  #info ul { list-style: none; margin-top: 10px; border-top: 1px solid var(--line); }
+  #info li { font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  #close { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0,0,0,.07); cursor: pointer; }
+  #simbar { left: 50%; transform: translateX(-50%); bottom: 36px; width: min(780px, calc(100vw - 28px)); padding: 11px 14px; }
+  #simbar .top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  #simbar .clock { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 64px; color: var(--ink); }
+  #simbar input[type=range] { width: 100%; margin: 7px 0 4px; accent-color: var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px; }
+  .kpi { background: rgba(15,23,42,.04); border-radius: 9px; padding: 6px 8px; }
+  .kpi b { display: block; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 10.5px; color: var(--sub); }
+  .delta-up { color: #15803d; font-weight: 700; }
+  .delta-dn { color: #b91c1c; font-weight: 700; }
+  .zone-tbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .zone-tbl th, .zone-tbl td { padding: 4px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  .zone-tbl th:first-child, .zone-tbl td:first-child { text-align: left; }
+  #tip { position: fixed; pointer-events: none; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 8px;
+    background: rgba(15,23,42,.90); color: #fff; display: none; white-space: nowrap; transform: translate(12px, -28px); z-index: 30; }
+  #credit { position: fixed; right: 12px; bottom: 8px; font-size: 10.5px; color: var(--sub);
+    background: rgba(255,255,255,.78); padding: 3px 8px; border-radius: 6px; z-index: 5; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 600; color: var(--sub); background: var(--bg); z-index: 50; }
+  @media (max-width: 820px) {
+    #left { width: 250px; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="loading">포항 MICE 리허설 3D 도시 · 교통망을 불러오는 중…</div>
+
+<div id="left" class="panel">
+  <h1>포항 MICE 리허설 3D</h1>
+  <div class="sub" id="cityStat">실제 포항 OSM 도로망·버스 선형 기반</div>
+  <div class="badges" id="statusBadges"></div>
+
+  <div class="sec-title">운영안 시나리오 (Paired Seed=42)</div>
+  <div class="btn-grid" id="scenarioBtns"></div>
+
+  <div class="sec-title">관심 구역 상세 3D 전환</div>
+  <div class="btn-grid" id="zoneBtns"></div>
+
+  <div class="sec-title">시간표 근거 필터 · 레이어</div>
+  <div class="btn-grid" id="filterBtns"></div>
+
+  <div class="sec-title">상권별 방문 · 소비 요약</div>
+  <table class="zone-tbl" id="zoneTbl">
+    <thead><tr><th>상권</th><th>방문</th><th>소비(만원)</th><th>비교</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div id="info" class="panel">
+  <button id="close" aria-label="닫기">✕</button>
+  <div id="infoBody"></div>
+</div>
+
+<div id="simbar" class="panel">
+  <div class="top">
+    <span class="clock" id="clk">18:00</span>
+    <span class="bt on" id="playBtn">❚❚</span>
+    <span class="bt" data-spd="10">×10</span>
+    <span class="bt on" data-spd="30">×30</span>
+    <span class="bt" data-spd="90">×90</span>
+    <span class="bt" data-spd="240">×240</span>
+    <span class="bt" id="rewindBtn" title="18:00으로 되감기">↺ 18:00</span>
+    <span style="margin-left:auto;font-size:11px;color:var(--sub)" id="sampleNote">계산 1,500명 · 표본 렌더</span>
+  </div>
+  <input type="range" id="seek" min="61200" max="85200" step="30" value="64800">
+  <div class="kpis" id="kpiRow"></div>
+</div>
+
+<div id="tip"></div>
+<div id="credit">도로·건물·정류장·노선선형 © OpenStreetMap 기여자(ODbL) · 지형: flat_approximation(DEM 미확보) · 버스시각: estimated · 행사: 합성 샘플</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/BufferGeometryUtils.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
