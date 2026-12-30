@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # Use a separate standard runner pool for this architecture-independent static deployment.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     environment:
       name: github-pages
