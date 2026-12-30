@@ -18,3 +18,9 @@
 ## 수정
 
 `index.html`을 수정하고 `main`에 푸시하면 GitHub Pages에서 갱신됩니다.
+
+## GitHub Pages 배포
+
+`main`에 푸시하면 `.github/workflows/pages.yml`이 정적 파일을 GitHub Pages에 배포합니다.
+별도 Jekyll 빌드는 하지 않으며 홈페이지와 `mice/` 공개 데모만 배포물에 포함합니다.
+데모 주소: https://woojin-choe.github.io/mice/web/index.html
